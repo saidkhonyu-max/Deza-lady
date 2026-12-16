@@ -284,3 +284,10 @@ body.modal-open{overflow:hidden}
 .admin-open{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:7px 14px;border:1px solid #e8dcd6;border-radius:999px;background:transparent;color:#a18e86;font:500 10px "DM Sans",sans-serif;letter-spacing:.3px;box-shadow:none;opacity:.82}
 .admin-open:hover{background:#fff;color:#806b64;opacity:1;transform:none;box-shadow:0 3px 10px rgba(65,43,36,.05)}
 @media(max-width:760px){.admin-entry{padding:10px 5% 18px}.admin-open{min-height:32px;font-size:10px;padding:6px 12px}}
+
+
+/* Keep each account section directly beneath its own tab */
+.account-tab-group{display:grid;grid-template-columns:minmax(0,1fr);gap:0;width:100%}
+.account-tab-group .account-tab{margin:0}
+.account-tab-group .account-panel{width:100%;padding-top:12px}
+.account-tab-group .account-panel .account-card{margin:0}
