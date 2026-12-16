@@ -50,3 +50,44 @@ document.getElementById("bookingForm").addEventListener("submit",async e=>{
  form.reset();
 });
 
+
+
+// Editable salon content loaded from Supabase.
+const contentDb = bookingDb;
+const masterGrid = document.getElementById("masterGrid");
+const salonBanner = document.getElementById("salonBanner");
+const masterModal = document.getElementById("masterModal");
+function closeMasterModal(){masterModal.hidden=true;document.body.classList.remove("modal-open")}
+masterModal.querySelectorAll(".master-modal-close,.master-modal-backdrop").forEach(el=>el.addEventListener("click",closeMasterModal));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMasterModal()});
+function showMaster(master){
+ document.getElementById("masterModalName").textContent=master.name||"Мастер DEZA LADY";
+ document.getElementById("masterModalSpecialty").textContent=master.specialty||"";
+ document.getElementById("masterModalDescription").textContent=master.description||"";
+ const img=document.getElementById("masterModalImage");
+ if(master.image){img.src=master.image;img.hidden=false}else{img.removeAttribute("src");img.hidden=true}
+ masterModal.hidden=false;document.body.classList.add("modal-open");
+}
+function renderMasters(masters){
+ masterGrid.replaceChildren();
+ (masters||[]).forEach((master,i)=>{
+  const card=document.createElement("button");card.type="button";card.className="master-card master-card-button";
+  const photo=document.createElement("span");photo.className="master-photo";
+  if(master.image)photo.style.backgroundImage='url("'+master.image.replace(/["\\]/g,"")+'")';else photo.classList.add("master-placeholder");
+  const number=document.createElement("span");number.textContent=String(i+1).padStart(2,"0");photo.append(number);
+  const name=document.createElement("strong");name.textContent=master.name||"Мастер";
+  const specialty=document.createElement("small");specialty.textContent=master.specialty||"DEZA LADY";
+  card.append(photo,name,specialty);card.addEventListener("click",()=>showMaster(master));masterGrid.append(card);
+ });
+ if(!masters||!masters.length){const note=document.createElement("p");note.className="price-note";note.textContent="Информация о мастерах скоро появится.";masterGrid.append(note)}
+}
+async function loadSalonContent(){
+ if(!contentDb)return;
+ const {data,error}=await contentDb.from("site_content").select("id,value").in("id",["masters","salon_banner"]);
+ if(error){console.warn("Не удалось загрузить данные салона",error.message);return}
+ const values=Object.fromEntries((data||[]).map(row=>[row.id,row.value]));
+ renderMasters(values.masters||[]);
+ const banner=values.salon_banner||{};
+ if(banner.visible&&banner.image){document.getElementById("salonBannerImage").src=banner.image;salonBanner.hidden=false}
+}
+loadSalonContent();
