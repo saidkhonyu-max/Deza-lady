@@ -1,5 +1,5 @@
 const ready=window.supabase&&window.DEZA_SUPABASE_URL&&window.DEZA_SUPABASE_ANON_KEY;const db=ready?window.supabase.createClient(window.DEZA_SUPABASE_URL,window.DEZA_SUPABASE_ANON_KEY):null;const adminId="fd0ade73-3c0e-4651-8172-8adc698b4b94";const login=document.getElementById("adminLogin"),dashboard=document.getElementById("adminDashboard"),message=document.getElementById("adminMessage"),list=document.getElementById("adminBookings");let masters=[];let banner={visible:false,image:""};
-function openDashboard(){login.hidden=true;dashboard.hidden=false;loadBookings();loadSiteEditor();loadAdminExtras();loadAdminAccounts();if(window.loadBookingScheduleAdmin)window.loadBookingScheduleAdmin()}
+function openDashboard(){login.hidden=true;dashboard.hidden=false;loadBookings();loadSiteEditor();loadAdminExtras();loadAdminAccounts();if(window.loadBookingScheduleAdmin)window.loadBookingScheduleAdmin();if(window.loadMasterWorkloadAnalytics)window.loadMasterWorkloadAnalytics()}
 async function loadBookings(){
  if(!db){list.textContent="Supabase не подключён.";return}
  list.textContent="Загрузка заявок...";
