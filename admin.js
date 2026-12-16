@@ -32,7 +32,6 @@ async function loadBookings(){
     if(!Number.isSafeInteger(amount)||amount<=0){message.textContent="Укажи корректную сумму в целых сумах.";return}
     if(!window.confirm("Подтверждаешь, что оплата "+amount.toLocaleString("ru-RU")+" сум действительно поступила в Payme Business?"))return;
     payBtn.disabled=true;
-    const {data:{session}}=await db.auth.getSession();
     const result=await db.from("payments").insert({
      user_id:item.customer_id||null,
      booking_id:item.id,
