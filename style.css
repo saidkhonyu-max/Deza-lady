@@ -277,3 +277,10 @@ body.modal-open{overflow:hidden}
 .account-tab.active{background:#f1e5e0;color:#493c38;border-color:#d8bdb5}
 #panel-profile .account-card{border:1px solid #eadfda}
 @media(max-width:600px){.account-profile-hero{padding:20px 17px;border-radius:19px}.account-hero-avatar{width:82px;height:82px;flex-basis:82px}.account-hero-copy h2{font-size:23px}.account-profile-actions{display:grid;grid-template-columns:1fr 1fr}.account-profile-actions .button{padding:0 12px}.account-tab{min-height:62px}}
+
+
+/* Discreet admin access at the bottom of the homepage */
+.admin-entry{padding:14px 7% 24px;text-align:center;background:#faf7f4;border-top:1px solid #eee5e0}
+.admin-open{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:7px 14px;border:1px solid #e8dcd6;border-radius:999px;background:transparent;color:#a18e86;font:500 10px "DM Sans",sans-serif;letter-spacing:.3px;box-shadow:none;opacity:.82}
+.admin-open:hover{background:#fff;color:#806b64;opacity:1;transform:none;box-shadow:0 3px 10px rgba(65,43,36,.05)}
+@media(max-width:760px){.admin-entry{padding:10px 5% 18px}.admin-open{min-height:32px;font-size:10px;padding:6px 12px}}
