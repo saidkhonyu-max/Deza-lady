@@ -205,3 +205,19 @@ body.modal-open{overflow:hidden}
 .review-card strong{font:18px "Playfair Display",serif}
 .admin-review-row{padding:14px 0;border-bottom:1px solid #eee3de;display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
 @media(max-width:700px){.admin-stats{grid-template-columns:repeat(2,1fr)}.public-reviews{grid-template-columns:1fr}.account-page{padding:20px 12px 55px}.account-item{display:block}}
+
+
+/* Marketplace-style fixed mobile navigation */
+.mobile-bottom-nav{display:none}
+@media(max-width:760px){
+  body{padding-bottom:82px}
+  .mobile-bottom-nav{position:fixed;z-index:120;left:0;right:0;bottom:0;height:74px;padding:7px max(18px,env(safe-area-inset-left)) calc(7px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:center;background:rgba(255,255,255,.97);border-top:1px solid #eadfda;box-shadow:0 -8px 28px rgba(58,39,32,.08);backdrop-filter:blur(14px)}
+  .mobile-nav-item,.mobile-nav-book{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:#897a74;border:0}
+  .mobile-nav-item small,.mobile-nav-book small{font:600 10px "DM Sans",sans-serif}
+  .mobile-nav-icon{font:24px/1 "DM Sans",sans-serif}
+  .mobile-nav-item.active{color:#a97973}
+  .mobile-nav-book{height:58px;margin:0 9px;border-radius:18px;background:#382f2d;color:#fff;box-shadow:0 5px 14px rgba(56,47,45,.2)}
+  .mobile-nav-book span{font:26px/1 "DM Sans",sans-serif}
+  .mobile-nav-book small{color:#fff}
+  .account-page{padding-bottom:28px}
+}
