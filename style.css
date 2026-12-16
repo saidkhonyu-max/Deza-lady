@@ -116,3 +116,23 @@
     font-size: 14px;
   }
 }
+
+.admin-entry{padding:20px 7%;text-align:center;background:#faf7f4}
+.admin-panel{padding:55px 8%;background:#f0e5e0;border-top:1px solid #e3d2ca}
+.admin-panel[hidden],.admin-login[hidden],#adminDashboard[hidden]{display:none}
+.admin-head,.admin-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.admin-head h2{font:40px "Playfair Display",serif;margin:12px 0 25px}
+.admin-head h2 em{color:#bd8f8a}
+.admin-close{border:0;background:#fff;border-radius:50%;width:44px;height:44px;font-size:26px}
+.admin-login{max-width:420px;background:#fff;padding:28px;margin:0 auto}
+.admin-login label{display:block;font-size:11px;font-weight:700;margin-bottom:18px}
+.admin-login input{display:block;width:100%;padding:12px;border:1px solid #e4d7d1;border-radius:10px;margin-top:7px;font:16px "DM Sans"}
+.admin-login .button{width:100%}
+#adminMessage{font-size:13px;color:#a14b46}
+.admin-toolbar{flex-wrap:wrap;margin:24px 0}
+.admin-toolbar h3{font:24px "Playfair Display",serif;margin-right:auto}
+.admin-bookings{display:grid;gap:12px}
+.admin-booking{background:#fff;padding:18px;border-radius:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.admin-booking div{flex:1;min-width:200px}
+.admin-booking p{font-size:13px;color:#806f69;margin:7px 0 0}
+@media(max-width:760px){.admin-panel{padding:38px 6%}.admin-head h2{font-size:32px}.admin-booking{align-items:stretch}.admin-booking .button{flex:1}}
