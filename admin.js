@@ -1,6 +1,49 @@
 const ready=window.supabase&&window.DEZA_SUPABASE_URL&&window.DEZA_SUPABASE_ANON_KEY;const db=ready?window.supabase.createClient(window.DEZA_SUPABASE_URL,window.DEZA_SUPABASE_ANON_KEY):null;const adminId="fd0ade73-3c0e-4651-8172-8adc698b4b94";const login=document.getElementById("adminLogin"),dashboard=document.getElementById("adminDashboard"),message=document.getElementById("adminMessage"),list=document.getElementById("adminBookings");let masters=[];let banner={visible:false,image:""};
-function openDashboard(){login.hidden=true;dashboard.hidden=false;loadBookings();loadSiteEditor()}
+function openDashboard(){login.hidden=true;dashboard.hidden=false;loadBookings();loadSiteEditor();loadAdminExtras()}
 async function loadBookings(){if(!db){list.textContent="Supabase не подключён.";return}list.textContent="Загрузка заявок...";const {data,error}=await db.from("bookings").select("*").order("booking_date",{ascending:true}).order("booking_time",{ascending:true});if(error){list.textContent="Не удалось загрузить заявки: "+error.message;return}list.replaceChildren();if(!data.length){list.textContent="Заявок пока нет.";return}data.forEach(item=>{const card=document.createElement("article");card.className="admin-booking";const info=document.createElement("div"),title=document.createElement("strong"),detail=document.createElement("p"),status=document.createElement("span");title.textContent=item.customer_name+" · "+item.service;detail.textContent=item.phone+" · "+item.booking_date+" · "+String(item.booking_time).slice(0,5);status.className="admin-status";status.textContent=item.status==="confirmed"?"Подтверждена":item.status==="cancelled"?"Отменена":"Ожидает подтверждения";info.append(title,detail,status);card.append(info);if(item.status!=="confirmed"){const btn=document.createElement("button");btn.className="button";btn.textContent="Подтвердить";btn.type="button";btn.onclick=async()=>{btn.disabled=true;const r=await db.from("bookings").update({status:"confirmed"}).eq("id",item.id);if(r.error){message.textContent=r.error.message;btn.disabled=false}else loadBookings()};card.append(btn)}if(item.status!=="cancelled"){const btn=document.createElement("button");btn.className="button";btn.textContent="Отменить";btn.type="button";btn.onclick=async()=>{btn.disabled=true;const r=await db.from("bookings").update({status:"cancelled"}).eq("id",item.id);if(r.error){message.textContent=r.error.message;btn.disabled=false}else loadBookings()};card.append(btn)}list.append(card)})}
+async function loadAdminExtras(){
+ const stats=document.getElementById("adminStats");
+ try{
+  const {data:rows,error}=await db.from("bookings").select("status");
+  if(error)throw error;
+  document.getElementById("statBookings").textContent=rows.length;
+  document.getElementById("statPending").textContent=rows.filter(x=>x.status==="pending").length;
+  document.getElementById("statConfirmed").textContent=rows.filter(x=>x.status==="confirmed").length;
+  const {data:paid}=await db.from("payments").select("amount").eq("status","paid");
+  document.getElementById("statRevenue").textContent=(paid||[]).reduce((sum,x)=>sum+Number(x.amount||0),0).toLocaleString("ru-RU")+" сум";
+ }catch(err){if(stats)stats.querySelectorAll("strong").forEach(x=>x.textContent="—");console.warn("Analytics unavailable",err.message)}
+ const reviewRoot=document.getElementById("adminReviews");
+ if(reviewRoot){
+  const {data,error}=await db.from("reviews").select("*").eq("published",false).order("created_at",{ascending:false});
+  reviewRoot.replaceChildren();
+  if(error){reviewRoot.textContent="Не удалось загрузить отзывы: "+error.message}
+  else if(!data?.length){reviewRoot.textContent="Новых отзывов нет."}
+  else data.forEach(r=>{
+   const row=document.createElement("div");row.className="admin-review-row";
+   const info=document.createElement("div");const title=document.createElement("strong");title.textContent=(r.customer_name||"Клиент")+" · "+"★".repeat(r.rating);
+   const body=document.createElement("p");body.textContent=r.comment;info.append(title,body);
+   const approve=document.createElement("button");approve.className="button button-dark";approve.textContent="Опубликовать";
+   approve.onclick=async()=>{approve.disabled=true;const result=await db.from("reviews").update({published:true}).eq("id",r.id);if(result.error){message.textContent=result.error.message;approve.disabled=false}else loadAdminExtras()};
+   row.append(info,approve);reviewRoot.append(row);
+  });
+ }
+ const giftRoot=document.getElementById("adminGiftRequests");
+ if(giftRoot){
+  const {data,error}=await db.from("gift_certificate_requests").select("*").order("created_at",{ascending:false});
+  giftRoot.replaceChildren();
+  if(error){giftRoot.textContent="Не удалось загрузить запросы: "+error.message}
+  else if(!data?.length){giftRoot.textContent="Запросов пока нет."}
+  else data.forEach(g=>{
+   const row=document.createElement("div");row.className="admin-review-row";
+   const info=document.createElement("div");const title=document.createElement("strong");title.textContent=Number(g.amount).toLocaleString("ru-RU")+" сум · "+g.recipient_name;
+   const detail=document.createElement("p");detail.textContent=(g.note||"Без пожеланий")+" · "+g.status;info.append(title,detail);
+   const done=document.createElement("button");done.className="button";done.textContent="Отметить обработанным";
+   done.disabled=g.status==="processed";
+   done.onclick=async()=>{done.disabled=true;const result=await db.from("gift_certificate_requests").update({status:"processed"}).eq("id",g.id);if(result.error){message.textContent=result.error.message;done.disabled=false}else loadAdminExtras()};
+   row.append(info,done);giftRoot.append(row);
+  });
+ }
+}
 async function saveContent(id,value){const {error}=await db.from("site_content").upsert({id,value,updated_at:new Date().toISOString()},{onConflict:"id"});if(error)throw error}
 async function uploadImage(file,folder){if(!file)return null;if(!file.type.startsWith("image/"))throw new Error("Выбери файл изображения.");if(file.size>12*1024*1024)throw new Error("Размер фото должен быть не больше 12 МБ.");const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";const path=folder+"/"+crypto.randomUUID()+"."+ext;const {error}=await db.storage.from("site-media").upload(path,file,{upsert:true,contentType:file.type});if(error)throw error;return db.storage.from("site-media").getPublicUrl(path).data.publicUrl}
 function drawMasterEditors(){const root=document.getElementById("masterEditors");root.replaceChildren();masters.forEach((m,i)=>{const wrap=document.createElement("div");wrap.className="admin-master-edit";const heading=document.createElement("strong");heading.textContent="Мастер "+(i+1);wrap.append(heading);[["Имя","name"],["Специализация","specialty"],["Описание","description"]].forEach(([label,key])=>{const l=document.createElement("label");l.className="admin-field";l.textContent=label;const input=key==="description"?document.createElement("textarea"):document.createElement("input");input.value=m[key]||"";input.addEventListener("input",()=>m[key]=input.value);l.append(input);wrap.append(l)});const photo=document.createElement("label");photo.className="admin-field";photo.textContent="Фото мастера";const file=document.createElement("input");file.type="file";file.accept="image/*";file.addEventListener("change",()=>m._file=file.files[0]||null);photo.append(file);wrap.append(photo);if(m.image){const preview=document.createElement("img");preview.src=m.image;preview.alt="Фото мастера";preview.style="width:100px;height:100px;object-fit:cover;border-radius:12px";wrap.append(preview)}const remove=document.createElement("button");remove.type="button";remove.className="button";remove.textContent="Удалить мастера";remove.addEventListener("click",()=>{masters.splice(i,1);drawMasterEditors()});wrap.append(remove);root.append(wrap)})}
