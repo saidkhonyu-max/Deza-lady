@@ -30,12 +30,27 @@ document.querySelector(".menu-toggle").addEventListener("click",()=>document.que
 document.querySelectorAll(".nav a").forEach(a=>a.addEventListener("click",()=>document.querySelector(".nav").classList.remove("open")));
 const dateInput=document.getElementById("bookingDate");
 const today=new Date();dateInput.min=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
-document.getElementById("bookingForm").addEventListener("submit",e=>{
+const supabaseReady = window.supabase && window.DEZA_SUPABASE_URL && window.DEZA_SUPABASE_ANON_KEY && !window.DEZA_SUPABASE_URL.startsWith("PASTE_") && !window.DEZA_SUPABASE_ANON_KEY.startsWith("PASTE_");
+const bookingDb = supabaseReady ? window.supabase.createClient(window.DEZA_SUPABASE_URL, window.DEZA_SUPABASE_ANON_KEY) : null;
+document.getElementById("bookingForm").addEventListener("submit",async e=>{
  e.preventDefault();
- const data=Object.fromEntries(new FormData(e.target).entries());
- const text=`Заявка DEZA LADY%0AИмя: ${encodeURIComponent(data.name)}%0AТелефон: ${encodeURIComponent(data.phone)}%0AУслуга: ${encodeURIComponent(data.service)}%0AДата: ${encodeURIComponent(data.date)}%0AВремя: ${encodeURIComponent(data.time)}%0AПожелания: ${encodeURIComponent(data.note||"нет")}`;
- document.getElementById("formMessage").textContent="Заявка подготовлена. Для реальной отправки подключите номер WhatsApp/Telegram администратора.";
- // Demo behavior: create a WhatsApp draft only after the salon's real number is configured.
- const adminPhone=""; 
- if(adminPhone){window.open(`https://wa.me/${adminPhone}?text=${text}`,"_blank");}
+ const form=e.currentTarget;
+ const submit=form.querySelector('button[type="submit"]');
+ const message=document.getElementById("formMessage");
+ if(!bookingDb){message.textContent="Онлайн-запись пока не подключена. Администратор должен завершить настройку базы данных.";return;}
+ const data=Object.fromEntries(new FormData(form).entries());
+ submit.disabled=true;submit.textContent="Отправка...";
+ const {error}=await bookingDb.from("deza_appointments").insert({
+  customer_name:data.name.trim(),phone:data.phone.trim(),service:data.service,
+  appointment_date:data.date,appointment_time:data.time,note:(data.note||"").trim(),status:"pending"
+ });
+ submit.disabled=false;submit.innerHTML='Отправить заявку';
+ if(error){
+  if(error.code==="23505") message.textContent="Это время уже занято. Выбери другое время.";
+  else message.textContent="Не удалось отправить заявку. Попробуй позже или свяжись с салоном.";
+  return;
+ }
+ message.textContent="Заявка отправлена. Администратор свяжется с тобой для подтверждения.";
+ form.reset();
+ dateInput.min=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
 });
