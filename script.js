@@ -89,7 +89,7 @@ async function loadSalonContent(){
  const values=Object.fromEntries((data||[]).map(row=>[row.id,row.value]));
  renderMasters(values.masters||[]);
  const banner=values.salon_banner||{};
- if(banner.visible&&banner.image){document.getElementById("salonBannerImage").src=banner.image;salonBanner.hidden=false}
+ if(banner.visible&&banner.image){const heroImage=document.querySelector(".hero-image");if(heroImage){heroImage.style.backgroundImage=`linear-gradient(90deg,rgba(250,247,244,.04),rgba(250,247,244,0)),url("${banner.image.replace(/["\\]/g,"")}")`;heroImage.classList.add("hero-image-managed")}}
 }
 loadSalonContent();
 
