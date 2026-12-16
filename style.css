@@ -447,3 +447,15 @@ body.modal-open{overflow:hidden}
     width:100%;
   }
 }
+
+/* Booking payment method selector */
+.booking-payment{border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:0}
+.booking-payment legend{font-size:11px;letter-spacing:.12em;font-weight:700;margin-bottom:10px;color:#806f69}
+.booking-payment .payment-choice{display:block;position:relative;cursor:pointer}
+.booking-payment .payment-choice input{position:absolute;opacity:0;pointer-events:none}
+.booking-payment .payment-choice span{display:flex;flex-direction:column;gap:4px;padding:15px;border:1px solid #e8dcd6;border-radius:14px;background:#fff;transition:.2s}
+.booking-payment .payment-choice strong{font-size:14px;color:#493c38}
+.booking-payment .payment-choice small{font-size:11px;color:#927f78}
+.booking-payment .payment-choice input:checked+span{border-color:#493c38;background:#f8f2ef;box-shadow:inset 0 0 0 1px #493c38}
+.booking-payment .payment-choice input:focus-visible+span{outline:2px solid #92736b;outline-offset:3px}
+@media(max-width:420px){.booking-payment{grid-template-columns:1fr}}
