@@ -221,3 +221,18 @@ body.modal-open{overflow:hidden}
   .mobile-nav-book small{color:#fff}
   .account-page{padding-bottom:28px}
 }
+
+
+/* Vertical customer account navigation */
+.account-tabs{display:flex;flex-direction:column;gap:9px;max-width:100%;margin:20px 0}
+.account-tab{width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;text-align:left;padding:0 20px;border-radius:14px;font:700 15px "DM Sans",sans-serif;color:#493c38;background:#fff;border:1px solid #eadfda}
+.account-tab:after{content:"›";font-size:23px;color:#b98582;font-weight:400}
+.account-tab.active{background:#f1e5e0;color:#493c38;border-color:#d8bdb5}
+@media(min-width:761px){.account-tabs{max-width:340px}}
+.booking-page{max-width:1100px;margin:0 auto;padding:34px 22px 90px;min-height:100vh}
+.booking-page-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:35px}
+.booking-page-title{font:clamp(38px,7vw,62px)/1.05 "Playfair Display",serif;margin:12px 0 18px}
+.booking-page-title em{color:#bd8f8a;font-weight:500}
+.booking-page .booking{border-radius:22px;grid-template-columns:.8fr 1.2fr;margin-top:20px}
+.booking-page .booking-copy h2{font-size:clamp(45px,6vw,64px)}
+@media(max-width:760px){.booking-page{padding:20px 12px 95px}.booking-page-head .button{padding:0 16px}.booking-page .booking{padding:34px 20px;grid-template-columns:1fr;gap:20px}.booking-page .booking-form{padding:24px 18px}.booking-page .booking-decoration{display:none}}
