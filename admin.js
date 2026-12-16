@@ -37,10 +37,10 @@ async function loadAdminExtras(){
    const row=document.createElement("div");row.className="admin-review-row";
    const info=document.createElement("div");const title=document.createElement("strong");title.textContent=Number(g.amount).toLocaleString("ru-RU")+" сум · "+g.recipient_name;
    const detail=document.createElement("p");detail.textContent=(g.note||"Без пожеланий")+" · "+g.status;info.append(title,detail);
-   const done=document.createElement("button");done.className="button";done.textContent="Отметить обработанным";
+   const issue=document.createElement("button");issue.className="button button-dark";issue.textContent="Выпустить сертификат";issue.disabled=g.status==="processed";issue.onclick=async()=>{issue.disabled=true;const code="DEZA-"+Math.random().toString(36).slice(2,6).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase();const created=await db.from("gift_certificates").insert({code,buyer_id:g.buyer_id,recipient_name:g.recipient_name,amount:g.amount,balance:g.amount,status:"active"});if(created.error){message.textContent=created.error.message;issue.disabled=false;return}await db.from("gift_certificate_requests").update({status:"processed"}).eq("id",g.id);message.textContent="Сертификат выпущен: "+code;loadAdminExtras()};const done=document.createElement("button");done.className="button";done.textContent="Отметить обработанным";
    done.disabled=g.status==="processed";
    done.onclick=async()=>{done.disabled=true;const result=await db.from("gift_certificate_requests").update({status:"processed"}).eq("id",g.id);if(result.error){message.textContent=result.error.message;done.disabled=false}else loadAdminExtras()};
-   row.append(info,done);giftRoot.append(row);
+   row.append(info,issue,done);giftRoot.append(row);
   });
  }
 }
