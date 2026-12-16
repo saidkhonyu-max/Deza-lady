@@ -44,6 +44,28 @@ alter table public.bookings add column if not exists master_id uuid references p
 alter table public.bookings add column if not exists duration_minutes integer;
 alter table public.bookings add column if not exists customer_note text not null default '';
 
+-- Remove only a legacy global date+time uniqueness rule; availability is now per master.
+do $
+declare r record;
+begin
+  for r in
+    select conname from pg_constraint
+    where conrelid='public.bookings'::regclass
+      and contype='u'
+      and replace(pg_get_constraintdef(oid),' ','') ilike 'UNIQUE(booking_date,booking_time)%'
+  loop
+    execute format('alter table public.bookings drop constraint %I',r.conname);
+  end loop;
+  for r in
+    select indexname from pg_indexes
+    where schemaname='public' and tablename='bookings'
+      and indexdef ilike '%UNIQUE%'
+      and replace(indexdef,' ','') ilike '%(booking_date,booking_time)%'
+  loop
+    execute format('drop index if exists public.%I',r.indexname);
+  end loop;
+end $;
+
 create index if not exists deza_booking_master_date_idx on public.bookings(master_id, booking_date, booking_time)
 where status in ('pending','confirmed');
 create index if not exists deza_time_off_date_idx on public.deza_master_time_off(master_id, off_date);
