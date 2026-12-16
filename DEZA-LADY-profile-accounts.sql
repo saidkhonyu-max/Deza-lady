@@ -4,6 +4,14 @@ alter table public.profiles add column if not exists avatar_url text;
 alter table public.profiles add column if not exists created_at timestamptz not null default now();
 alter table public.profiles add column if not exists updated_at timestamptz not null default now();
 
+-- Backfill email and basic details for accounts that already existed before this feature.
+update public.profiles p
+set email=coalesce(nullif(p.email,''),u.email,''),
+    full_name=case when p.full_name='' then coalesce(u.raw_user_meta_data->>'full_name','') else p.full_name end,
+    phone=case when p.phone='' then coalesce(u.raw_user_meta_data->>'phone','') else p.phone end
+from auth.users u
+where u.id=p.id;
+
 -- Keep profile rows in sync with Supabase Auth for new registrations.
 create or replace function public.deza_sync_profile_from_auth()
 returns trigger
