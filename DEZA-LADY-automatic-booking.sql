@@ -42,6 +42,7 @@ create table if not exists public.deza_master_time_off (
 
 alter table public.bookings add column if not exists master_id uuid references public.deza_booking_masters(id) on delete set null;
 alter table public.bookings add column if not exists duration_minutes integer;
+alter table public.bookings add column if not exists customer_note text not null default '';
 
 create index if not exists deza_booking_master_date_idx on public.bookings(master_id, booking_date, booking_time)
 where status in ('pending','confirmed');
@@ -155,7 +156,7 @@ create or replace function public.deza_create_booking(
   p_date date,
   p_time time,
   p_master_id uuid,
-  p_customer_id uuid default null
+  p_customer_note text default ''
 )
 returns uuid
 language plpgsql
@@ -181,12 +182,13 @@ begin
   ) then
     raise exception 'Это время уже занято или мастер не работает. Выберите другое время.';
   end if;
-  insert into public.bookings(customer_name,phone,service,booking_date,booking_time,master,master_id,duration_minutes,status,customer_id)
-  values(trim(p_customer_name),trim(p_phone),p_service,p_date,p_time,v_master_name,p_master_id,v_duration,'pending',p_customer_id)
+  insert into public.bookings(customer_name,phone,service,booking_date,booking_time,master,master_id,duration_minutes,customer_note,status,customer_id)
+  values(trim(p_customer_name),trim(p_phone),p_service,p_date,p_time,v_master_name,p_master_id,v_duration,coalesce(p_customer_note,''),'pending',auth.uid())
   returning id into v_id;
   return v_id;
 end;
 $$;
 
 grant execute on function public.deza_available_slots(date,text,uuid) to anon, authenticated;
-grant execute on function public.deza_create_booking(text,text,text,date,time,uuid,uuid) to anon, authenticated;
+revoke insert on public.bookings from anon, authenticated;
+grant execute on function public.deza_create_booking(text,text,text,date,time,uuid,text) to anon, authenticated;
