@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#f8f2ef"><title>Запись онлайн — DEZA LADY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="booking-page">
+<div class="booking-page-head"><a class="brand" href="index.html"><span class="brand-mark">D</span><span>DEZA <i>LADY</i><small>BEAUTY SALON</small></span></a><a class="button" href="index.html">На главную</a></div>
+<p class="eyebrow">ONLINE BOOKING</p><h1 class="booking-page-title">Запись <em>онлайн.</em></h1>
+<section class="booking" id="booking">
+<div class="booking-copy"><p class="eyebrow">DEZA LADY BEAUTY SALON</p><h2>Твоё время<br><em>для себя.</em></h2><p>Выбери услугу, дату и удобное время. Администратор свяжется с тобой для подтверждения записи.</p><div class="booking-decoration">D<span>✳</span>L</div></div>
+<form class="booking-form" id="bookingForm">
+<label>ТВОЁ ИМЯ<input name="name" placeholder="Как к тебе обращаться?" required></label>
+<label>НОМЕР ТЕЛЕФОНА<input name="phone" type="tel" placeholder="+998 90 123 45 67" required></label>
+<label>УСЛУГА<select name="service" id="bookingService" required><option value="">Выбери услугу</option><option>Маникюр</option><option>Маникюр + покрытие</option><option>Педикюр</option><option>Стрижка</option><option>Укладка волос</option><option>Окрашивание волос</option><option>Коррекция бровей</option><option>Ламинирование ресниц</option><option>Макияж</option><option>Чистка лица</option></select></label>
+<div class="form-row"><label>ДАТА<input name="date" type="date" id="bookingDate" required></label><label>ВРЕМЯ<select name="time" required><option value="">Время</option><option>09:00</option><option>10:00</option><option>11:00</option><option>12:00</option><option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option><option>17:00</option><option>18:00</option></select></label></div>
+<label>ПОЖЕЛАНИЯ <span class="optional">(необязательно)</span><textarea name="note" rows="2" placeholder="Удобный мастер или детали процедуры"></textarea></label>
+<button class="button button-dark submit-button" type="submit">Отправить заявку</button><p class="form-hint">Запись считается подтверждённой после ответа администратора.</p><div class="form-message" id="formMessage" role="status"></div>
+</form></section></main>
+<nav class="mobile-bottom-nav" aria-label="Быстрая навигация"><a class="mobile-nav-item" href="index.html#home"><span class="mobile-nav-icon">⌂</span><small>Главная</small></a><a class="mobile-nav-book active" href="booking.html"><span>＋</span><small>Запись</small></a><a class="mobile-nav-item" href="account.html"><span class="mobile-nav-icon">♙</span><small>Кабинет</small></a></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="booking.js"></script>
+</body></html>
