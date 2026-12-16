@@ -1,6 +1,66 @@
 const ready=window.supabase&&window.DEZA_SUPABASE_URL&&window.DEZA_SUPABASE_ANON_KEY;const db=ready?window.supabase.createClient(window.DEZA_SUPABASE_URL,window.DEZA_SUPABASE_ANON_KEY):null;const adminId="fd0ade73-3c0e-4651-8172-8adc698b4b94";const login=document.getElementById("adminLogin"),dashboard=document.getElementById("adminDashboard"),message=document.getElementById("adminMessage"),list=document.getElementById("adminBookings");let masters=[];let banner={visible:false,image:""};
 function openDashboard(){login.hidden=true;dashboard.hidden=false;loadBookings();loadSiteEditor();loadAdminExtras();loadAdminAccounts();if(window.loadBookingScheduleAdmin)window.loadBookingScheduleAdmin()}
-async function loadBookings(){if(!db){list.textContent="Supabase не подключён.";return}list.textContent="Загрузка заявок...";const {data,error}=await db.from("bookings").select("*").order("booking_date",{ascending:true}).order("booking_time",{ascending:true});if(error){list.textContent="Не удалось загрузить заявки: "+error.message;return}list.replaceChildren();if(!data.length){list.textContent="Заявок пока нет.";return}data.forEach(item=>{const card=document.createElement("article");card.className="admin-booking";const info=document.createElement("div"),title=document.createElement("strong"),detail=document.createElement("p"),status=document.createElement("span");title.textContent=item.customer_name+" · "+item.service;detail.textContent=item.phone+" · "+item.booking_date+" · "+String(item.booking_time).slice(0,5);status.className="admin-status";status.textContent=item.status==="confirmed"?"Подтверждена":item.status==="cancelled"?"Отменена":"Ожидает подтверждения";info.append(title,detail,status);card.append(info);if(item.status!=="confirmed"){const btn=document.createElement("button");btn.className="button";btn.textContent="Подтвердить";btn.type="button";btn.onclick=async()=>{btn.disabled=true;const r=await db.from("bookings").update({status:"confirmed"}).eq("id",item.id);if(r.error){message.textContent=r.error.message;btn.disabled=false}else loadBookings()};card.append(btn)}if(item.status!=="cancelled"){const btn=document.createElement("button");btn.className="button";btn.textContent="Отменить";btn.type="button";btn.onclick=async()=>{btn.disabled=true;const r=await db.from("bookings").update({status:"cancelled"}).eq("id",item.id);if(r.error){message.textContent=r.error.message;btn.disabled=false}else loadBookings()};card.append(btn)}list.append(card)})}
+async function loadBookings(){
+ if(!db){list.textContent="Supabase не подключён.";return}
+ list.textContent="Загрузка заявок...";
+ const {data,error}=await db.from("bookings").select("*").order("booking_date",{ascending:true}).order("booking_time",{ascending:true});
+ if(error){list.textContent="Не удалось загрузить заявки: "+error.message;return}
+ const {data:payments,paymentsError}=await db.from("payments").select("id,booking_id,amount,method,status,created_at").not("booking_id","is",null).eq("status","paid");
+ if(paymentsError){list.textContent="Заявки загружены, но не удалось загрузить оплаты: "+paymentsError.message+" Проверьте SQL-миграцию оплат.";return}
+ const paidByBooking=new Map((payments||[]).map(p=>[p.booking_id,p]));
+ list.replaceChildren();
+ if(!data.length){list.textContent="Заявок пока нет.";return}
+ data.forEach(item=>{
+  const card=document.createElement("article");card.className="admin-booking";
+  const info=document.createElement("div"),title=document.createElement("strong"),detail=document.createElement("p"),status=document.createElement("span");
+  title.textContent=item.customer_name+" · "+item.service;
+  detail.textContent=item.phone+" · "+item.booking_date+" · "+String(item.booking_time).slice(0,5);
+  status.className="admin-status";
+  status.textContent=item.status==="confirmed"?"Подтверждена":item.status==="cancelled"?"Отменена":"Ожидает подтверждения";
+  info.append(title,detail,status);card.append(info);
+  const paid=paidByBooking.get(item.id);
+  const paymentStatus=document.createElement("p");
+  paymentStatus.className="admin-payment-status";
+  paymentStatus.textContent=paid?"Оплачено в салоне через Payme Business · "+Number(paid.amount).toLocaleString("ru-RU")+" сум":"Оплата не отмечена";
+  card.append(paymentStatus);
+  if(!paid&&item.status!=="cancelled"){
+   const payBtn=document.createElement("button");payBtn.className="button button-dark";payBtn.type="button";payBtn.textContent="Зафиксировать оплату Payme";
+   payBtn.onclick=async()=>{
+    const raw=window.prompt("Введи фактически полученную сумму в сумах. Сначала проверь успешный платёж в Payme Business.");
+    if(raw===null)return;
+    const amount=Number(raw.replace(/\\s/g,"").replace(",","."));
+    if(!Number.isSafeInteger(amount)||amount<=0){message.textContent="Укажи корректную сумму в целых сумах.";return}
+    if(!window.confirm("Подтверждаешь, что оплата "+amount.toLocaleString("ru-RU")+" сум действительно поступила в Payme Business?"))return;
+    payBtn.disabled=true;
+    const {data:{session}}=await db.auth.getSession();
+    const result=await db.from("payments").insert({
+     user_id:item.customer_id||session?.user?.id||null,
+     booking_id:item.id,
+     amount,
+     description:"Оплата записи DEZA LADY · "+item.service+" · "+item.booking_date,
+     status:"paid",
+     method:"payme_at_salon",
+     provider_reference:"Проверено администратором в Payme Business"
+    });
+    if(result.error){message.textContent="Не удалось сохранить оплату: "+result.error.message;payBtn.disabled=false;return}
+    message.textContent="Оплата сохранена в истории записи.";
+    await loadBookings();await loadAdminExtras();
+   };
+   card.append(payBtn);
+  }
+  if(item.status!=="confirmed"){
+   const btn=document.createElement("button");btn.className="button";btn.textContent="Подтвердить";btn.type="button";
+   btn.onclick=async()=>{btn.disabled=true;const r=await db.from("bookings").update({status:"confirmed"}).eq("id",item.id);if(r.error){message.textContent=r.error.message;btn.disabled=false}else loadBookings()};
+   card.append(btn);
+  }
+  if(item.status!=="cancelled"){
+   const btn=document.createElement("button");btn.className="button";btn.textContent="Отменить";btn.type="button";
+   btn.onclick=async()=>{btn.disabled=true;const r=await db.from("bookings").update({status:"cancelled"}).eq("id",item.id);if(r.error){message.textContent=r.error.message;btn.disabled=false}else loadBookings()};
+   card.append(btn);
+  }
+  list.append(card);
+ });
+}
 async function loadAdminExtras(){
  const stats=document.getElementById("adminStats");
  try{
