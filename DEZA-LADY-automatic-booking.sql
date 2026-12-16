@@ -73,10 +73,10 @@ create policy "Admin manages master time off" on public.deza_master_time_off for
 
 -- Migrate current public team cards into the booking roster when names are available.
 insert into public.deza_booking_masters(name, specialty)
-select distinct trim(value->>'name'), coalesce(value->>'specialty','')
+select distinct trim(item.master_json->>'name'), coalesce(item.master_json->>'specialty','')
 from public.site_content sc
-cross join lateral jsonb_array_elements(case when jsonb_typeof(sc.value)='array' then sc.value else '[]'::jsonb end) value
-where sc.id='masters' and nullif(trim(value->>'name'),'') is not null
+cross join lateral jsonb_array_elements(case when jsonb_typeof(sc.value)='array' then sc.value else '[]'::jsonb end) as item(master_json)
+where sc.id='masters' and nullif(trim(item.master_json->>'name'),'') is not null
 on conflict (name) do update set specialty=excluded.specialty;
 
 -- Seed service durations from the current site catalogue. Admin can edit these later.
@@ -118,14 +118,15 @@ as $$
       and (p_master_id is null or m.id=p_master_id)
   ),
   slots as (
-    select c.*, gs as starts_at, gs + make_interval(mins=>c.minutes) as ends_at
+    select c.*, g.slot_start as starts_at, g.slot_start + make_interval(mins=>c.minutes) as ends_at
     from candidates c
     cross join lateral generate_series(
       c.work_start,
       c.work_end - make_interval(mins=>c.minutes),
       interval '15 minutes'
-    ) gs
-    where p_date >= current_date
+    ) as g(slot_start)
+    where p_date >= (now() at time zone 'Asia/Tashkent')::date
+      and (p_date > (now() at time zone 'Asia/Tashkent')::date or g.slot_start::time > (now() at time zone 'Asia/Tashkent')::time)
   )
   select s.starts_at::time,s.mid,s.mname
   from slots s
@@ -176,6 +177,7 @@ begin
   if v_master_name is null then raise exception 'Мастер больше не доступен.'; end if;
   select duration_minutes into v_duration from public.deza_booking_services where name=p_service and active;
   if v_duration is null then raise exception 'Услуга не найдена.'; end if;
+  perform pg_advisory_xact_lock(hashtext(p_master_id::text), hashtext(p_date::text));
   if not exists (
     select 1 from public.deza_available_slots(p_date,p_service,p_master_id) a
     where a.slot_time=p_time
