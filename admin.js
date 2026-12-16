@@ -1,5 +1,5 @@
 const ready=window.supabase&&window.DEZA_SUPABASE_URL&&window.DEZA_SUPABASE_ANON_KEY;const db=ready?window.supabase.createClient(window.DEZA_SUPABASE_URL,window.DEZA_SUPABASE_ANON_KEY):null;const adminId="fd0ade73-3c0e-4651-8172-8adc698b4b94";const login=document.getElementById("adminLogin"),dashboard=document.getElementById("adminDashboard"),message=document.getElementById("adminMessage"),list=document.getElementById("adminBookings");let masters=[];let banner={visible:false,image:""};
-function openDashboard(){login.hidden=true;dashboard.hidden=false;loadBookings();loadSiteEditor();loadAdminExtras()}
+function openDashboard(){login.hidden=true;dashboard.hidden=false;loadBookings();loadSiteEditor();loadAdminExtras();loadAdminAccounts()}
 async function loadBookings(){if(!db){list.textContent="Supabase не подключён.";return}list.textContent="Загрузка заявок...";const {data,error}=await db.from("bookings").select("*").order("booking_date",{ascending:true}).order("booking_time",{ascending:true});if(error){list.textContent="Не удалось загрузить заявки: "+error.message;return}list.replaceChildren();if(!data.length){list.textContent="Заявок пока нет.";return}data.forEach(item=>{const card=document.createElement("article");card.className="admin-booking";const info=document.createElement("div"),title=document.createElement("strong"),detail=document.createElement("p"),status=document.createElement("span");title.textContent=item.customer_name+" · "+item.service;detail.textContent=item.phone+" · "+item.booking_date+" · "+String(item.booking_time).slice(0,5);status.className="admin-status";status.textContent=item.status==="confirmed"?"Подтверждена":item.status==="cancelled"?"Отменена":"Ожидает подтверждения";info.append(title,detail,status);card.append(info);if(item.status!=="confirmed"){const btn=document.createElement("button");btn.className="button";btn.textContent="Подтвердить";btn.type="button";btn.onclick=async()=>{btn.disabled=true;const r=await db.from("bookings").update({status:"confirmed"}).eq("id",item.id);if(r.error){message.textContent=r.error.message;btn.disabled=false}else loadBookings()};card.append(btn)}if(item.status!=="cancelled"){const btn=document.createElement("button");btn.className="button";btn.textContent="Отменить";btn.type="button";btn.onclick=async()=>{btn.disabled=true;const r=await db.from("bookings").update({status:"cancelled"}).eq("id",item.id);if(r.error){message.textContent=r.error.message;btn.disabled=false}else loadBookings()};card.append(btn)}list.append(card)})}
 async function loadAdminExtras(){
  const stats=document.getElementById("adminStats");
@@ -55,3 +55,32 @@ document.getElementById("saveBanner").addEventListener("click",async e=>{const b
 login.addEventListener("submit",async e=>{e.preventDefault();if(!db){message.textContent="Supabase не подключён.";return}const v=Object.fromEntries(new FormData(login).entries()),{data,error}=await db.auth.signInWithPassword({email:v.email,password:v.password});if(error){message.textContent="Не удалось войти. Проверьте email и пароль.";return}if(data.user.id!==adminId){await db.auth.signOut();message.textContent="У этой учётной записи нет прав администратора.";return}message.textContent="";openDashboard()});
 document.getElementById("adminRefresh").addEventListener("click",loadBookings);document.getElementById("adminLogout").addEventListener("click",async()=>{await db.auth.signOut();dashboard.hidden=true;login.hidden=false;login.reset();message.textContent="Вы вышли из панели администратора."});
 if(db)db.auth.getSession().then(({data})=>{if(data.session&&data.session.user.id===adminId)openDashboard()});
+
+let adminAccounts=[];
+async function loadAdminAccounts(){
+ const root=document.getElementById("adminAccounts");if(!root)return;
+ root.textContent="Загрузка аккаунтов...";
+ const {data,error}=await db.from("profiles").select("id,email,full_name,phone,avatar_url,created_at").order("created_at",{ascending:false});
+ if(error){root.textContent="Не удалось загрузить базу аккаунтов: "+error.message;return}
+ adminAccounts=data||[];renderAdminAccounts();
+}
+function renderAdminAccounts(){
+ const root=document.getElementById("adminAccounts");if(!root)return;
+ const query=(document.getElementById("accountSearch")?.value||"").trim().toLowerCase();
+ const rows=adminAccounts.filter(x=>[x.full_name,x.email,x.phone,x.id].some(v=>String(v||"").toLowerCase().includes(query)));
+ root.replaceChildren();
+ if(!rows.length){root.textContent=query?"Ничего не найдено.":"Пока нет зарегистрированных профилей.";return}
+ rows.forEach(x=>{
+  const card=document.createElement("article");card.className="admin-account-row";
+  const img=document.createElement("img");img.className="admin-account-avatar";img.alt="Фото клиента";if(x.avatar_url)img.src=x.avatar_url;else img.src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='40' fill='%23f1e5e0'/%3E%3Ctext x='40' y='49' font-size='30' text-anchor='middle' fill='%23a97973'%3E%E2%80%A2%3C/text%3E%3C/svg%3E";
+  const info=document.createElement("div");info.className="admin-account-info";
+  const name=document.createElement("strong");name.textContent=x.full_name||"Без имени";
+  const contact=document.createElement("p");contact.textContent=[x.email||"Email не указан",x.phone||"Телефон не указан"].join(" · ");
+  const id=document.createElement("p");id.className="admin-account-id";id.textContent="ID: "+x.id;
+  const date=document.createElement("p");date.textContent=x.created_at?"Регистрация: "+new Date(x.created_at).toLocaleDateString("ru-RU"):"Дата регистрации не указана";
+  const copy=document.createElement("button");copy.type="button";copy.className="button";copy.textContent="Копировать ID";copy.onclick=async()=>{try{await navigator.clipboard.writeText(x.id);copy.textContent="Скопировано"}catch(_){copy.textContent=x.id}};
+  info.append(name,contact,id,date,copy);card.append(img,info);root.append(card);
+ });
+}
+document.getElementById("accountSearch")?.addEventListener("input",renderAdminAccounts);
+document.getElementById("accountsRefresh")?.addEventListener("click",loadAdminAccounts);
