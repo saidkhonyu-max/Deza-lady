@@ -39,10 +39,11 @@ document.getElementById("bookingForm").addEventListener("submit",async e=>{
  const form=e.currentTarget, submit=form.querySelector('button[type="submit"]'), message=document.getElementById("formMessage");
  if(!bookingDb){message.textContent="Онлайн-запись пока не подключена. Администратор завершает настройку.";return;}
  const data=Object.fromEntries(new FormData(form).entries());
+ const {data:{session}}=await bookingDb.auth.getSession();
  submit.disabled=true;submit.textContent="Отправка...";
  const {error}=await bookingDb.from("bookings").insert({
   customer_name:data.name.trim(), phone:data.phone.trim(), service:data.service,
-  booking_date:data.date, booking_time:data.time, master:null, status:"pending"
+  booking_date:data.date, booking_time:data.time, master:null, status:"pending", customer_id:session?.user?.id||null
  });
  submit.disabled=false;submit.textContent="Отправить заявку";
  if(error){message.textContent=error.code==="23505"?"Это время уже занято. Выбери другое.":"Не удалось отправить заявку. Попробуй позже.";return;}
@@ -91,3 +92,14 @@ async function loadSalonContent(){
  if(banner.visible&&banner.image){document.getElementById("salonBannerImage").src=banner.image;salonBanner.hidden=false}
 }
 loadSalonContent();
+
+
+async function loadPublicReviews(){
+ const root=document.getElementById("publicReviews");if(!root||!bookingDb)return;
+ const {data,error}=await bookingDb.from("reviews").select("customer_name,rating,comment,created_at").eq("published",true).order("created_at",{ascending:false}).limit(6);
+ if(error){root.innerHTML='<p class="price-note">Отзывы скоро появятся.</p>';return}
+ root.replaceChildren();
+ if(!data?.length){root.innerHTML='<p class="price-note">Пока нет опубликованных отзывов.</p>';return}
+ data.forEach(r=>{const card=document.createElement("article");card.className="review-card";const stars=document.createElement("div");stars.className="review-stars";stars.textContent="★".repeat(Math.max(1,Math.min(5,Number(r.rating)||5)));const name=document.createElement("strong");name.textContent=r.customer_name||"Клиент DEZA LADY";const comment=document.createElement("p");comment.textContent=r.comment||"";card.append(stars,name,comment);root.append(card)})
+}
+loadPublicReviews();
