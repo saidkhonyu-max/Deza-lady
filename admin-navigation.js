@@ -50,7 +50,8 @@
  });
  if(editor)editor.remove();
  if(bookingHeading&&bookings&&bookings.parentElement!==panels){} 
- const anchor=stats||dashboard.firstElementChild;
+ const anchor=dashboard.querySelector(".admin-toolbar");
+ if(!anchor){console.error("Admin navigation anchor not found");return;}
  anchor.insertAdjacentElement("afterend",nav);
  nav.insertAdjacentElement("afterend",panels);
 })();
