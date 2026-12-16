@@ -34,24 +34,6 @@ const today=new Date();dateInput.min=new Date(today.getTime()-today.getTimezoneO
 const supabaseReady = window.supabase && window.DEZA_SUPABASE_URL && window.DEZA_SUPABASE_ANON_KEY && !window.DEZA_SUPABASE_URL.startsWith("PASTE_") && !window.DEZA_SUPABASE_ANON_KEY.startsWith("PASTE_");
 const bookingDb = supabaseReady ? window.supabase.createClient(window.DEZA_SUPABASE_URL, window.DEZA_SUPABASE_ANON_KEY) : null;
 
-document.getElementById("bookingForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const form=e.currentTarget, submit=form.querySelector('button[type="submit"]'), message=document.getElementById("formMessage");
- if(!bookingDb){message.textContent="Онлайн-запись пока не подключена. Администратор завершает настройку.";return;}
- const data=Object.fromEntries(new FormData(form).entries());
- const {data:{session}}=await bookingDb.auth.getSession();
- submit.disabled=true;submit.textContent="Отправка...";
- const {error}=await bookingDb.from("bookings").insert({
-  customer_name:data.name.trim(), phone:data.phone.trim(), service:data.service,
-  booking_date:data.date, booking_time:data.time, master:null, status:"pending", customer_id:session?.user?.id||null
- });
- submit.disabled=false;submit.textContent="Отправить заявку";
- if(error){message.textContent=error.code==="23505"?"Это время уже занято. Выбери другое.":"Не удалось отправить заявку. Попробуй позже.";return;}
- message.textContent="Заявка отправлена. Администратор свяжется с тобой для подтверждения.";
- form.reset();
-});
-
-
 
 // Editable salon content loaded from Supabase.
 const contentDb = bookingDb;
