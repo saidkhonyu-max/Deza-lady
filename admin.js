@@ -34,7 +34,7 @@ async function loadBookings(){
     payBtn.disabled=true;
     const {data:{session}}=await db.auth.getSession();
     const result=await db.from("payments").insert({
-     user_id:item.customer_id||session?.user?.id||null,
+     user_id:item.customer_id||null,
      booking_id:item.id,
      amount,
      description:"Оплата записи DEZA LADY · "+item.service+" · "+item.booking_date,
