@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8f2ef">
+  <title>DEZA LADY — Beauty Salon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="header">
+  <a class="brand" href="#home"><span class="brand-mark">D</span><span>DEZA <i>LADY</i><small>BEAUTY SALON</small></span></a>
+  <button class="menu-toggle" aria-label="Открыть меню">☰</button>
+  <nav class="nav">
+    <a href="#services">Услуги</a><a href="#masters">Мастера</a><a href="#about">О салоне</a><a href="#contacts">Контакты</a>
+  </nav>
+  <a class="header-book" href="#booking">Записаться <span>↗</span></a>
+</header>
+
+<main>
+<section class="hero" id="home">
+  <div class="hero-copy">
+    <p class="eyebrow"><span></span> BEAUTY IS YOUR POWER</p>
+    <h1>Время<br>быть <em>собой.</em></h1>
+    <p class="hero-text">Место, где забота о себе становится любимым ритуалом. Красота в деталях, внимание в каждом прикосновении.</p>
+    <div class="hero-actions"><a class="button button-dark" href="#booking">Записаться онлайн <b>↗</b></a><a class="text-link" href="#services">Наши услуги <span>↓</span></a></div>
+    <div class="hero-note"><span class="note-line"></span><span>ТВОЯ КРАСОТА — НАШЕ ВДОХНОВЕНИЕ</span></div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-image"></div>
+    <div class="hero-stamp">DEZA<br><small>LADY</small><span>✳</span></div>
+    <div class="image-caption">A LITTLE MORE<br>LOVE FOR YOURSELF</div>
+  </div>
+  <div class="hero-side">BEAUTY · CARE · CONFIDENCE</div>
+</section>
+
+<section class="ticker"><span>BEAUTY IS AN ATTITUDE</span><b>✳</b><span>LOVE YOURSELF</span><b>✳</b><span>DEZA LADY</span><b>✳</b><span>BEAUTY IS AN ATTITUDE</span></section>
+
+<section class="section services" id="services">
+  <div class="section-heading"><div><p class="eyebrow">OUR SERVICES</p><h2>Уход, который<br><em>тебе подходит.</em></h2></div><p class="section-intro">Выбирай любимую процедуру — мы позаботимся об остальном.</p></div>
+  <div class="service-tabs" role="tablist">
+    <button class="tab active" data-category="all">Все услуги</button><button class="tab" data-category="nails">Ногти</button><button class="tab" data-category="hair">Волосы</button><button class="tab" data-category="face">Лицо и брови</button>
+  </div>
+  <div class="service-list" id="serviceList"></div>
+  <p class="price-note">* Цены ориентировочные. Итоговая стоимость зависит от длины волос, сложности и выбранного мастера.</p>
+</section>
+
+<section class="quote-band" id="about"><div class="quote-mark">“</div><p>Красота начинается<br>с <em>заботы о себе.</em></p><span>DEZA LADY · YOUR BEAUTY SPACE</span></section>
+
+<section class="section masters" id="masters">
+  <div class="section-heading"><div><p class="eyebrow">OUR TEAM</p><h2>Люди, которым<br><em>можно доверять.</em></h2></div><p class="section-intro">Профессионализм, чувство стиля и внимание к каждой детали.</p></div>
+  <div class="master-grid">
+    <article class="master-card"><div class="master-photo photo-one"><span>01</span></div><h3>Мастер ногтевого сервиса</h3><p>Маникюр · Педикюр · Дизайн</p></article>
+    <article class="master-card"><div class="master-photo photo-two"><span>02</span></div><h3>Стилист по волосам</h3><p>Стрижки · Укладки · Окрашивание</p></article>
+    <article class="master-card"><div class="master-photo photo-three"><span>03</span></div><h3>Brow & Lash мастер</h3><p>Брови · Ресницы · Уход</p></article>
+  </div>
+  <p class="price-note">Имена и фотографии мастеров можно заменить на реальные в настройках проекта.</p>
+</section>
+
+<section class="booking" id="booking">
+  <div class="booking-copy"><p class="eyebrow">ONLINE BOOKING</p><h2>Твоё время<br><em>для себя.</em></h2><p>Оставь заявку, и администратор свяжется с тобой для подтверждения записи.</p><div class="booking-decoration">D<span>✳</span>L</div></div>
+  <form class="booking-form" id="bookingForm">
+    <label>ТВОЁ ИМЯ<input name="name" placeholder="Как к тебе обращаться?" required></label>
+    <label>НОМЕР ТЕЛЕФОНА<input name="phone" type="tel" placeholder="+998 90 123 45 67" required></label>
+    <label>УСЛУГА<select name="service" id="bookingService" required><option value="">Выбери услугу</option></select></label>
+    <div class="form-row"><label>ДАТА<input name="date" type="date" id="bookingDate" required></label><label>ВРЕМЯ<select name="time" required><option value="">Время</option><option>09:00</option><option>10:00</option><option>11:00</option><option>12:00</option><option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option><option>17:00</option><option>18:00</option></select></label></div>
+    <label>ПОЖЕЛАНИЯ <span class="optional">(необязательно)</span><textarea name="note" rows="2" placeholder="Например, удобный мастер или детали процедуры"></textarea></label>
+    <button class="button button-dark submit-button" type="submit">Отправить заявку <b>↗</b></button>
+    <p class="form-hint">Запись считается подтверждённой после ответа администратора.</p>
+    <div class="form-message" id="formMessage" role="status"></div>
+  </form>
+</section>
+
+<section class="contact-section section" id="contacts"><div><p class="eyebrow">FIND US</p><h2>Будем рады<br><em>тебя видеть.</em></h2></div><div class="contact-details"><p><small>АДРЕС</small><strong>Добавьте адрес салона</strong></p><p><small>ТЕЛЕФОН</small><strong>+998 XX XXX XX XX</strong></p><p><small>ГРАФИК</small><strong>Ежедневно · 09:00–20:00</strong></p><a class="text-link" href="https://www.instagram.com/" target="_blank" rel="noreferrer">Instagram <span>↗</span></a></div></section>
+</main>
+<footer><a class="brand footer-brand" href="#home"><span class="brand-mark">D</span><span>DEZA <i>LADY</i><small>BEAUTY SALON</small></span></a><span>© 2026 DEZA LADY</span><a href="#home">НАВЕРХ ↑</a></footer>
+<script src="script.js"></script>
+</body></html>
