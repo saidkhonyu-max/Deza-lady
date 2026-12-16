@@ -63,7 +63,7 @@
         p_date:values.date,
         p_time:chosen.value.split("|")[0],
         p_master_id:chosen.dataset.masterId,
-        p_customer_note:values.note||""
+        p_customer_note:[values.note||"", "Способ оплаты: "+(values.payment_method==="payme"?"Payme онлайн":"оплата в салоне")].filter(Boolean).join("\\n")
       });
       if(error)throw error;
       try{const notice=await db.functions.invoke("notify-admin",{body:{booking_id:bookingId}});if(notice.error)console.warn("Telegram notification failed:",notice.error.message)}catch(err){console.warn("Telegram notification failed",err)}
