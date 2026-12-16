@@ -177,3 +177,31 @@ body.modal-open{overflow:hidden}
 .admin-switch input{width:18px;height:18px}
 .admin-hint{font-size:12px;color:#978780;line-height:1.6}
 .admin-save-message{font-size:13px;color:#54775e;min-height:18px}
+
+
+/* Customer account, reviews and admin analytics */
+.admin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 28px}
+.admin-stats article{background:#fff;padding:20px;border-radius:15px;display:grid;gap:10px}
+.admin-stats small{color:#8c7d77;font-size:11px}.admin-stats strong{font:28px "Playfair Display",serif;color:#9f7470}
+.account-page{max-width:1000px;margin:0 auto;padding:34px 22px 80px;min-height:80vh}
+.account-shell{background:#faf7f4;border-radius:22px;padding:clamp(22px,5vw,48px);box-shadow:0 18px 55px #412b2412}
+.account-title{font:clamp(34px,6vw,54px) "Playfair Display",serif;margin:10px 0 28px}
+.account-card{background:white;border-radius:16px;padding:22px;margin:16px 0}
+.account-form{display:grid;gap:14px;max-width:520px}
+.account-form label{display:grid;gap:7px;font-size:11px;font-weight:700;color:#94756e}
+.account-form input,.account-form textarea,.account-form select{width:100%;padding:13px;border:1px solid #e5d9d3;border-radius:10px;font:15px "DM Sans",sans-serif;background:#fff;color:#302a28}
+.account-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.account-tab{border:1px solid #e5d9d3;background:#fff;padding:11px 16px;border-radius:30px;font:600 12px "DM Sans";cursor:pointer}
+.account-tab.active{background:#352d2b;color:#fff;border-color:#352d2b}
+.account-panel[hidden]{display:none}
+.account-list{display:grid;gap:10px}
+.account-item{padding:16px;border:1px solid #eee3de;border-radius:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.account-item p{margin:6px 0 0;color:#887871;font-size:12px}
+.account-message{font-size:13px;line-height:1.6;color:#8d6c66;min-height:18px}
+.public-reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+.review-card{background:#fff;padding:22px;border-radius:14px}
+.review-stars{color:#b98582;letter-spacing:3px}
+.review-card p{font-size:13px;line-height:1.8;color:#796b65}
+.review-card strong{font:18px "Playfair Display",serif}
+.admin-review-row{padding:14px 0;border-bottom:1px solid #eee3de;display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+@media(max-width:700px){.admin-stats{grid-template-columns:repeat(2,1fr)}.public-reviews{grid-template-columns:1fr}.account-page{padding:20px 12px 55px}.account-item{display:block}}
