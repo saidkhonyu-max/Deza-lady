@@ -45,7 +45,7 @@ alter table public.bookings add column if not exists duration_minutes integer;
 alter table public.bookings add column if not exists customer_note text not null default '';
 
 -- Remove only a legacy global date+time uniqueness rule; availability is now per master.
-do $
+do $$
 declare r record;
 begin
   for r in
@@ -64,7 +64,7 @@ begin
   loop
     execute format('drop index if exists public.%I',r.indexname);
   end loop;
-end $;
+end $$;
 
 create index if not exists deza_booking_master_date_idx on public.bookings(master_id, booking_date, booking_time)
 where status in ('pending','confirmed');
