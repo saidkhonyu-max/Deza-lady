@@ -86,3 +86,33 @@
     padding: 0 22px;
   }
 }
+
+
+/* Larger button labels, without decorative symbols */
+.button,
+.header-book,
+.tab {
+  font-size: 15px;
+  font-weight: 700;
+}
+.button b,
+.header-book span {
+  display: none;
+}
+.button {
+  gap: 0;
+  padding-left: 30px;
+  padding-right: 30px;
+}
+.tab {
+  font-size: 14px;
+}
+@media(max-width:760px) {
+  .button,
+  .header-book {
+    font-size: 15px;
+  }
+  .tab {
+    font-size: 14px;
+  }
+}
