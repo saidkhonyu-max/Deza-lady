@@ -236,3 +236,23 @@ body.modal-open{overflow:hidden}
 .booking-page .booking{border-radius:22px;grid-template-columns:.8fr 1.2fr;margin-top:20px}
 .booking-page .booking-copy h2{font-size:clamp(45px,6vw,64px)}
 @media(max-width:760px){.booking-page{padding:20px 12px 95px}.booking-page-head .button{padding:0 16px}.booking-page .booking{padding:34px 20px;grid-template-columns:1fr;gap:20px}.booking-page .booking-form{padding:24px 18px}.booking-page .booking-decoration{display:none}}
+
+/* Profile photo and account directory */
+.account-id-line{font-size:12px;color:#8b7770;overflow-wrap:anywhere;margin:12px 0}
+.account-id-line strong{color:#493c38;font-size:12px}
+.profile-avatar-editor{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin:18px 0 12px}
+#profileAvatar{width:112px;height:112px;object-fit:cover;border-radius:50%;border:3px solid #eadbd5;background:#f1e5e0}
+#profileAvatar[hidden]{display:none}
+.profile-upload-button{cursor:pointer}
+.profile-avatar-editor>div{display:grid;justify-items:start;gap:8px}
+.profile-avatar-editor .admin-hint{margin:0}
+.account-search{width:100%;padding:14px 16px;border:1px solid #e5d9d3;border-radius:12px;font:15px "DM Sans",sans-serif;margin:8px 0 18px}
+.admin-accounts{display:grid;gap:12px}
+.admin-account-row{display:flex;align-items:center;gap:16px;padding:16px;border:1px solid #eee3de;border-radius:14px;min-width:0}
+.admin-account-avatar{width:64px;height:64px;flex:0 0 64px;object-fit:cover;border-radius:50%;background:#f1e5e0}
+.admin-account-info{min-width:0;display:grid;gap:5px}
+.admin-account-info strong{font:18px "Playfair Display",serif}
+.admin-account-info p{margin:0;font-size:12px;color:#8c7d77;overflow-wrap:anywhere}
+.admin-account-info .admin-account-id{color:#493c38;font-size:11px}
+.admin-account-info .button{justify-self:start;min-height:38px;padding:0 15px;margin-top:5px;font-size:12px}
+@media(max-width:600px){.admin-account-row{align-items:flex-start}.admin-account-avatar{width:52px;height:52px;flex-basis:52px}.profile-avatar-editor{align-items:flex-start}}
