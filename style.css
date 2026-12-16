@@ -299,3 +299,151 @@ body.modal-open{overflow:hidden}
 .hero-image:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(250,247,244,.22),transparent 34%,rgba(250,247,244,.10) 75%,rgba(250,247,244,.42));backdrop-filter:saturate(.82);pointer-events:none}
 .hero-image.hero-image-managed{background-position:center;background-size:cover;filter:saturate(.86) contrast(.96)}
 @media(max-width:760px){.hero-image{-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 72%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 72%,transparent 100%)}.hero-image:after{background:linear-gradient(180deg,rgba(250,247,244,.04),rgba(250,247,244,.22) 78%,#faf7f4 100%)}}
+
+
+/* Refined admin controls, review moderation and gift certificate requests */
+.admin-page .button,
+.admin-shell .button {
+  min-height:44px;
+  padding:0 19px;
+  border:1px solid #e5d5ce;
+  border-radius:13px;
+  background:#fff;
+  color:#493c38;
+  box-shadow:0 3px 12px rgba(65,43,36,.045);
+  font:700 13px "DM Sans",sans-serif;
+  letter-spacing:.1px;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+.admin-page .button:hover,
+.admin-shell .button:hover {
+  background:#f7efeb;
+  border-color:#d8bdb5;
+  color:#493c38;
+  transform:translateY(-1px);
+  box-shadow:0 6px 16px rgba(65,43,36,.08);
+}
+.admin-page .button:disabled,
+.admin-shell .button:disabled {
+  opacity:.48;
+  cursor:not-allowed;
+  transform:none;
+  box-shadow:none;
+}
+.admin-page .button-dark,
+.admin-shell .button-dark {
+  background:#493c38;
+  border-color:#493c38;
+  color:#fff;
+}
+.admin-page .button-dark:hover,
+.admin-shell .button-dark:hover {
+  background:#66504a;
+  border-color:#66504a;
+  color:#fff;
+}
+.admin-editor-card:has(#adminReviews),
+.admin-editor-card:has(#adminGiftRequests) {
+  padding:clamp(20px,3vw,30px);
+  border:1px solid #eaded8;
+  border-radius:19px;
+  box-shadow:0 8px 24px rgba(65,43,36,.035);
+}
+.admin-editor-card:has(#adminReviews) h3,
+.admin-editor-card:has(#adminGiftRequests) h3 {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:25px;
+  margin-bottom:8px;
+}
+.admin-editor-card:has(#adminReviews) h3:before {
+  content:"";
+  width:7px;height:7px;border-radius:50%;
+  background:#c99b91;box-shadow:0 0 0 5px #f5e9e5;
+}
+.admin-editor-card:has(#adminGiftRequests) h3:before {
+  content:"";
+  width:7px;height:7px;border-radius:50%;
+  background:#b99563;box-shadow:0 0 0 5px #f5eee3;
+}
+#adminReviews,#adminGiftRequests {
+  display:grid;
+  gap:11px;
+  margin-top:18px;
+}
+.admin-review-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:15px;
+  padding:17px 18px;
+  border:1px solid #eee4df;
+  border-radius:14px;
+  background:linear-gradient(120deg,#fff 0%,#fdfaf8 100%);
+}
+.admin-review-row>div {min-width:0}
+.admin-review-row strong {
+  display:block;
+  color:#493c38;
+  font:600 16px "DM Sans",sans-serif;
+  line-height:1.45;
+  overflow-wrap:anywhere;
+}
+.admin-review-row p {
+  margin:7px 0 0;
+  color:#887871;
+  font:13px/1.65 "DM Sans",sans-serif;
+  overflow-wrap:anywhere;
+}
+#adminReviews .admin-review-row p {
+  max-width:650px;
+}
+#adminGiftRequests .admin-review-row {
+  grid-template-columns:minmax(0,1fr) auto auto;
+}
+#adminGiftRequests .admin-review-row>div:after {
+  content:"ЗАПРОС СЕРТИФИКАТА";
+  display:inline-block;
+  margin-top:10px;
+  padding:5px 9px;
+  border-radius:999px;
+  background:#f4ece7;
+  color:#96756d;
+  font:700 9px "DM Sans",sans-serif;
+  letter-spacing:1px;
+}
+#adminGiftRequests .admin-review-row button:first-of-type {
+  background:#493c38;
+  border-color:#493c38;
+  color:#fff;
+}
+#adminGiftRequests .admin-review-row button:first-of-type:hover {
+  background:#66504a;
+  color:#fff;
+}
+@media(max-width:650px) {
+  .admin-page .button,.admin-shell .button {
+    min-height:45px;
+    padding:0 15px;
+    font-size:12px;
+  }
+  .admin-editor-card:has(#adminReviews),
+  .admin-editor-card:has(#adminGiftRequests) {
+    padding:19px 15px;
+    border-radius:16px;
+  }
+  .admin-editor-card:has(#adminReviews) h3,
+  .admin-editor-card:has(#adminGiftRequests) h3 {
+    font-size:22px;
+  }
+  .admin-review-row,
+  #adminGiftRequests .admin-review-row {
+    grid-template-columns:minmax(0,1fr);
+    gap:11px;
+    padding:15px;
+  }
+  .admin-review-row .button {
+    width:100%;
+  }
+}
