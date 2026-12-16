@@ -37,6 +37,7 @@
   <div class="hero-side">BEAUTY · CARE · CONFIDENCE</div>
 </section>
 
+<section class="salon-banner" id="salonBanner" hidden><img id="salonBannerImage" alt="Интерьер салона DEZA LADY"><div class="salon-banner-caption"><span class="eyebrow">WELCOME TO DEZA LADY</span><h2>Пространство<br><em>твоей красоты.</em></h2></div></section>
 <section class="ticker"><span>BEAUTY IS AN ATTITUDE</span><b>✳</b><span>LOVE YOURSELF</span><b>✳</b><span>DEZA LADY</span><b>✳</b><span>BEAUTY IS AN ATTITUDE</span></section>
 
 <section class="section services" id="services">
@@ -52,12 +53,8 @@
 
 <section class="section masters" id="masters">
   <div class="section-heading"><div><p class="eyebrow">OUR TEAM</p><h2>Люди, которым<br><em>можно доверять.</em></h2></div><p class="section-intro">Профессионализм, чувство стиля и внимание к каждой детали.</p></div>
-  <div class="master-grid">
-    <article class="master-card"><div class="master-photo photo-one"><span>01</span></div><h3>Мастер ногтевого сервиса</h3><p>Маникюр · Педикюр · Дизайн</p></article>
-    <article class="master-card"><div class="master-photo photo-two"><span>02</span></div><h3>Стилист по волосам</h3><p>Стрижки · Укладки · Окрашивание</p></article>
-    <article class="master-card"><div class="master-photo photo-three"><span>03</span></div><h3>Brow & Lash мастер</h3><p>Брови · Ресницы · Уход</p></article>
-  </div>
-  <p class="price-note">Имена и фотографии мастеров можно заменить на реальные в настройках проекта.</p>
+  <div class="master-grid" id="masterGrid"></div>
+  <p class="price-note">Нажми на карточку мастера, чтобы посмотреть подробности.</p>
 </section>
 
 <section class="booking" id="booking">
@@ -78,6 +75,7 @@
 
 <section class="admin-entry"><a class="button admin-open" href="admin.html">Вход для администратора</a></section>
 </main>
+<div class="master-modal" id="masterModal" hidden><button class="master-modal-backdrop" type="button" aria-label="Закрыть"></button><section class="master-modal-card" role="dialog" aria-modal="true" aria-labelledby="masterModalName"><button class="master-modal-close" type="button" aria-label="Закрыть">×</button><img id="masterModalImage" alt=""><div><p class="eyebrow">DEZA LADY TEAM</p><h2 id="masterModalName"></h2><p id="masterModalSpecialty"></p><p id="masterModalDescription"></p><a class="button button-dark" href="#booking">Записаться к мастеру</a></div></section></div>
 <footer><a class="brand footer-brand" href="#home"><span class="brand-mark">D</span><span>DEZA <i>LADY</i><small>BEAUTY SALON</small></span></a><span>© 2026 DEZA LADY</span><a href="#home">НАВЕРХ ↑</a></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
