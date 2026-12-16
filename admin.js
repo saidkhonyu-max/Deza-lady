@@ -5,7 +5,7 @@ async function loadBookings(){
  list.textContent="Загрузка заявок...";
  const {data,error}=await db.from("bookings").select("*").order("booking_date",{ascending:true}).order("booking_time",{ascending:true});
  if(error){list.textContent="Не удалось загрузить заявки: "+error.message;return}
- const {data:payments,paymentsError}=await db.from("payments").select("id,booking_id,amount,method,status,created_at").not("booking_id","is",null).eq("status","paid");
+ const {data:payments,error:paymentsError}=await db.from("payments").select("id,booking_id,amount,method,status,created_at").not("booking_id","is",null).eq("status","paid");
  if(paymentsError){list.textContent="Заявки загружены, но не удалось загрузить оплаты: "+paymentsError.message+" Проверьте SQL-миграцию оплат.";return}
  const paidByBooking=new Map((payments||[]).map(p=>[p.booking_id,p]));
  list.replaceChildren();
