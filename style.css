@@ -291,3 +291,11 @@ body.modal-open{overflow:hidden}
 .account-tab-group .account-tab{margin:0}
 .account-tab-group .account-panel{width:100%;padding-top:12px}
 .account-tab-group .account-panel .account-card{margin:0}
+
+
+/* Soft editorial banner blend for the main hero */
+.hero-visual{isolation:isolate}
+.hero-image{position:relative;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 70%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 70%,transparent 100%)}
+.hero-image:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(250,247,244,.22),transparent 34%,rgba(250,247,244,.10) 75%,rgba(250,247,244,.42));backdrop-filter:saturate(.82);pointer-events:none}
+.hero-image.hero-image-managed{background-position:center;background-size:cover;filter:saturate(.86) contrast(.96)}
+@media(max-width:760px){.hero-image{-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 72%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 72%,transparent 100%)}.hero-image:after{background:linear-gradient(180deg,rgba(250,247,244,.04),rgba(250,247,244,.22) 78%,#faf7f4 100%)}}
